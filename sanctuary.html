@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>for you</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,450;1,9..144,400&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --umber:        #1a1410;
+    --umber-deep:   #100c09;
+    --ember-mid:    #3a2418;
+    --ember-warm:   #5a3424;
+    --cream:        #f0dcc0;
+    --cream-dim:    #cdb495;
+    --amber:        #d4a574;
+    --terracotta:   #c97b63;
+    --line:         rgba(240, 220, 192, 0.14);
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    min-height:100vh;
+    font-family:'Inter', sans-serif;
+    color:var(--cream);
+    overflow-x:hidden;
+    position:relative;
+    background:var(--umber-deep);
+  }
+
+  /* ============ AMBIENT BREATHING BACKGROUND ============ */
+  .ambient-bg{
+    position:fixed;
+    inset:0;
+    z-index:-2;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 100%, var(--ember-mid) 0%, transparent 60%),
+      linear-gradient(180deg, var(--umber) 0%, var(--umber-deep) 100%);
+    background-size:200% 200%, 100% 100%;
+    animation:driftColor 26s ease-in-out infinite;
+  }
+
+  @keyframes driftColor{
+    0%   { background-position: 20% 30%, 0 0; filter:hue-rotate(0deg) brightness(1); }
+    25%  { background-position: 60% 50%, 0 0; filter:hue-rotate(4deg) brightness(1.04); }
+    50%  { background-position: 80% 70%, 0 0; filter:hue-rotate(-2deg) brightness(0.97); }
+    75%  { background-position: 40% 40%, 0 0; filter:hue-rotate(3deg) brightness(1.02); }
+    100% { background-position: 20% 30%, 0 0; filter:hue-rotate(0deg) brightness(1); }
+  }
+
+  /* off-center glow, like a candle set slightly to one side */
+  .glow{
+    position:fixed;
+    top:18%;
+    left:62%;
+    width:46vmax;
+    height:46vmax;
+    transform:translate(-50%,-50%);
+    z-index:-1;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(212,165,116,0.16) 0%, rgba(201,123,99,0.07) 35%, transparent 70%);
+    animation:breathe 9s ease-in-out infinite;
+    pointer-events:none;
+    filter:blur(2px);
+  }
+
+  .glow.secondary{
+    top:75%;
+    left:22%;
+    width:34vmax;
+    height:34vmax;
+    animation-duration:13s;
+    animation-delay:-4s;
+    background:radial-gradient(circle, rgba(240,220,192,0.10) 0%, transparent 65%);
+  }
+
+  @keyframes breathe{
+    0%, 100% { opacity:0.55; transform:translate(-50%,-50%) scale(0.92); }
+    50%      { opacity:1;    transform:translate(-50%,-50%) scale(1.08); }
+  }
+
+  /* gentle film-grain texture so flat dark areas don't band */
+  .grain{
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    opacity:0.035;
+    pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .ambient-bg, .glow{ animation:none; }
+  }
+
+  /* ============ LAYOUT ============ */
+  .wrap{
+    max-width:640px;
+    margin:0 auto;
+    padding:9vh 28px 14vh;
+  }
+
+  header.hero{
+    text-align:center;
+    margin-bottom:11vh;
+  }
+
+  .eyebrow{
+    font-size:0.72rem;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--cream-dim);
+    opacity:0.7;
+    margin-bottom:18px;
+  }
+
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:300;
+    font-style:italic;
+    font-size:clamp(2.2rem, 6vw, 3.4rem);
+    line-height:1.15;
+    color:var(--cream);
+    letter-spacing:0.01em;
+  }
+
+  h1 em{
+    font-style:italic;
+    color:var(--amber);
+  }
+
+  .sub{
+    margin-top:18px;
+    font-family:'Cormorant Garamond', serif;
+    font-size:1.15rem;
+    color:var(--cream-dim);
+    font-style:italic;
+  }
+
+  section{
+    margin-bottom:8vh;
+  }
+
+  .section-label{
+    font-size:0.7rem;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--terracotta);
+    margin-bottom:14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .section-label::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+
+  /* ============ LOVE LETTER ACCORDION ============ */
+  .letter-vault{
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:rgba(255,255,255,0.015);
+    backdrop-filter:blur(6px);
+    overflow:hidden;
+  }
+
+  .letter-trigger{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:22px 24px;
+    background:none;
+    border:none;
+    cursor:pointer;
+    color:var(--cream);
+    font-family:'Cormorant Garamond', serif;
+    font-size:1.3rem;
+    font-style:italic;
+    text-align:left;
+  }
+
+  .letter-trigger:hover .letter-icon{ transform:scale(1.08); }
+
+  .letter-icon{
+    width:30px;
+    height:30px;
+    flex-shrink:0;
+    border-radius:50%;
+    border:1px solid var(--amber);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:transform 0.3s ease;
+    position:relative;
+  }
+
+  .letter-icon::before, .letter-icon::after{
+    content:'';
+    position:absolute;
+    background:var(--amber);
+    transition:transform 0.35s cubic-bezier(.65,0,.35,1), opacity 0.3s ease;
+  }
+  .letter-icon::before{ width:12px; height:1.4px; }
+  .letter-icon::after{ width:1.4px; height:12px; }
+
+  .letter-vault.open .letter-icon::after{ transform:rotate(90deg); opacity:0; }
+
+  .letter-body{
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows 0.5s cubic-bezier(.65,0,.35,1);
+  }
+  .letter-vault.open .letter-body{ grid-template-rows:1fr; }
+
+  .letter-body-inner{ overflow:hidden; }
+
+  .letter-content{
+    padding:0 28px 32px;
+    font-family:'Cormorant Garamond', serif;
+    font-size:1.18rem;
+    line-height:1.85;
+    color:var(--cream-dim);
+  }
+
+  .letter-content p{ margin-bottom:1.1em; }
+  .letter-content p:last-child{ margin-bottom:0; }
+  .letter-content .sign-off{
+    margin-top:1.4em;
+    font-style:italic;
+    color:var(--amber);
+  }
+
+  .letter-hint{
+    font-size:0.75rem;
+    color:var(--cream-dim);
+    opacity:0.5;
+    font-family:'Inter',sans-serif;
+    font-style:normal;
+    letter-spacing:0.02em;
+  }
+
+  /* ============ COMFORT MENU ============ */
+  .menu-intro{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    color:var(--cream-dim);
+    font-size:1.05rem;
+    margin-bottom:24px;
+  }
+
+  .menu-grid{
+    display:grid;
+    gap:14px;
+  }
+
+  .menu-card{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:20px 22px;
+    background:rgba(255,255,255,0.012);
+  }
+
+  .menu-card h3{
+    font-family:'Inter',sans-serif;
+    font-size:0.78rem;
+    font-weight:600;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    margin-bottom:4px;
+  }
+
+  .menu-card .benefit-desc{
+    font-size:0.85rem;
+    color:var(--cream-dim);
+    opacity:0.75;
+    margin-bottom:14px;
+    font-family:'Inter',sans-serif;
+  }
+
+  .menu-card.endorphin h3{ color:var(--terracotta); }
+  .menu-card.serotonin h3{ color:var(--amber); }
+  .menu-card.antiinflam h3{ color:#e0b478; }
+
+  .food-list{
+    list-style:none;
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(108px, 1fr));
+    gap:10px;
+  }
+
+  .food-list li{ list-style:none; margin:0; padding:0; }
+
+  .food-item{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    gap:8px;
+    padding:14px 8px 12px;
+    background:rgba(240,220,192,0.05);
+    border:1px solid var(--line);
+    border-radius:12px;
+    text-decoration:none;
+    transition:background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+  }
+
+  .food-item:hover{
+    background:rgba(240,220,192,0.09);
+    border-color:rgba(212,165,116,0.4);
+    transform:translateY(-2px);
+  }
+
+  .food-icon{
+    width:34px;
+    height:34px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .food-icon svg{ width:100%; height:100%; }
+
+  .food-name{
+    font-family:'Cormorant Garamond', serif;
+    font-size:0.98rem;
+    line-height:1.2;
+    color:var(--cream);
+  }
+
+  .food-link-hint{
+    font-family:'Inter',sans-serif;
+    font-size:0.62rem;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    color:var(--terracotta);
+    opacity:0.75;
+  }
+
+  .menu-footnote{
+    margin-top:16px;
+    font-size:0.75rem;
+    color:var(--cream-dim);
+    opacity:0.5;
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    text-align:center;
+  }
+
+  /* ============ AUDIO ============ */
+  .audio-frame{
+    border-radius:14px;
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+
+  .audio-frame iframe{
+    display:block;
+    width:100%;
+    border:none;
+  }
+
+  .audio-caption{
+    margin-top:12px;
+    font-size:0.8rem;
+    color:var(--cream-dim);
+    opacity:0.6;
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    text-align:center;
+  }
+
+  footer{
+    text-align:center;
+    margin-top:10vh;
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:0.95rem;
+    color:var(--cream-dim);
+    opacity:0.55;
+  }
+
+  @media (max-width:480px){
+    .wrap{ padding:7vh 20px 12vh; }
+    .menu-card{ padding:18px; }
+  }
+
+  /* ============ ENTRY GATE ============ */
+  body.gated{ overflow:hidden; height:100vh; }
+
+  .gate{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    background:var(--umber-deep);
+    transition:opacity 0.9s ease, visibility 0.9s ease;
+  }
+
+  .gate.gate-hidden{
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+  }
+
+  .gate-card{
+    width:100%;
+    max-width:420px;
+    text-align:center;
+  }
+
+  .gate-step{
+    display:none;
+    animation:stepIn 0.6s ease both;
+  }
+  .gate-step.active{ display:block; }
+
+  @keyframes stepIn{
+    from{ opacity:0; transform:translateY(10px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .gate-eyebrow{
+    font-size:0.7rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--cream-dim);
+    opacity:0.65;
+    margin-bottom:16px;
+  }
+
+  .gate-title{
+    font-family:'Fraunces', serif;
+    font-weight:300;
+    font-style:italic;
+    font-size:clamp(1.6rem, 5vw, 2.2rem);
+    line-height:1.3;
+    margin-bottom:28px;
+  }
+
+  .gate-title .name-fill{ color:var(--amber); }
+
+  .gate-input{
+    width:100%;
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px 16px;
+    font-family:'Cormorant Garamond', serif;
+    font-size:1.2rem;
+    font-style:italic;
+    color:var(--cream);
+    text-align:center;
+    outline:none;
+    transition:border-color 0.3s ease, background 0.3s ease;
+  }
+
+  .gate-input:focus{
+    border-color:var(--amber);
+    background:rgba(255,255,255,0.06);
+  }
+
+  .gate-input::placeholder{
+    color:var(--cream-dim);
+    opacity:0.45;
+    font-style:italic;
+  }
+
+  .gate-input[type="number"]::-webkit-inner-spin-button,
+  .gate-input[type="number"]::-webkit-outer-spin-button{
+    -webkit-appearance:none;
+    margin:0;
+  }
+
+  .gate-btn{
+    margin-top:22px;
+    padding:13px 32px;
+    background:transparent;
+    border:1px solid var(--amber);
+    border-radius:999px;
+    color:var(--amber);
+    font-family:'Inter',sans-serif;
+    font-size:0.85rem;
+    letter-spacing:0.05em;
+    cursor:pointer;
+    transition:background 0.3s ease, color 0.3s ease, transform 0.2s ease;
+  }
+
+  .gate-btn:hover{
+    background:var(--amber);
+    color:var(--umber-deep);
+  }
+
+  .gate-btn:active{ transform:scale(0.97); }
+
+  .gate-btn:disabled{
+    opacity:0.35;
+    cursor:not-allowed;
+    pointer-events:none;
+  }
+
+  .gate-helper{
+    margin-top:14px;
+    font-size:0.78rem;
+    color:var(--cream-dim);
+    opacity:0.5;
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    min-height:1.2em;
+  }
+
+  .gate-back{
+    display:block;
+    margin:18px auto 0;
+    background:none;
+    border:none;
+    color:var(--cream-dim);
+    opacity:0.5;
+    font-size:0.75rem;
+    font-family:'Inter',sans-serif;
+    letter-spacing:0.03em;
+    cursor:pointer;
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  .gate-back:hover{ opacity:0.8; }
+
+  /* main content starts hidden + slightly sunken, rises in on entry */
+  .wrap{
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity 1s ease 0.15s, transform 1s ease 0.15s;
+  }
+  body.entered .wrap{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  .greeting-name{ color:var(--amber); }
+
+  .phase-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-top:16px;
+    padding:7px 16px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    font-family:'Inter',sans-serif;
+    font-size:0.72rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--cream-dim);
+  }
+
+  .phase-pill::before{
+    content:'';
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:var(--terracotta);
+  }
+
+  /* ============ EXERCISE CARD (new section, reuses menu-card look) ============ */
+  .move-card{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:20px 22px;
+    background:rgba(255,255,255,0.012);
+  }
+
+  .move-card p{
+    font-family:'Cormorant Garamond', serif;
+    font-size:1.05rem;
+    color:var(--cream-dim);
+    line-height:1.6;
+  }
+</style>
+</head>
+<body class="gated">
+
+<div class="ambient-bg"></div>
+<div class="glow"></div>
+<div class="glow secondary"></div>
+<div class="grain"></div>
+
+<!-- ============ ENTRY GATE ============ -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+
+    <div class="gate-step active" id="stepName">
+      <div class="gate-eyebrow">before you come in</div>
+      <h2 class="gate-title">what should I<br>call you?</h2>
+      <input type="text" class="gate-input" id="nameInput" placeholder="your name" autocomplete="off" maxlength="30">
+      <br>
+      <button class="gate-btn" id="nameNext" disabled>continue</button>
+      <p class="gate-helper"></p>
+    </div>
+
+    <div class="gate-step" id="stepDay">
+      <div class="gate-eyebrow">just so this fits today</div>
+      <h2 class="gate-title">hi <span class="name-fill" id="nameFill"></span> —<br>what cycle day are you on?</h2>
+      <input type="number" class="gate-input" id="dayInput" placeholder="e.g. 3" min="1" max="40" inputmode="numeric">
+      <br>
+      <button class="gate-btn" id="dayNext" disabled>step inside</button>
+      <p class="gate-helper">if you're not sure, your best guess is fine</p>
+      <button class="gate-back" id="gateBack">go back</button>
+    </div>
+
+  </div>
+</div>
+
+<div class="wrap" id="mainWrap">
+
+  <header class="hero">
+    <div class="eyebrow">a small, quiet place</div>
+    <h1 id="heroTitle">just for <em>you</em>,<br>whenever you need it</h1>
+    <p class="sub">no rush. stay as long as you like.</p>
+    <div class="phase-pill" id="phasePill"></div>
+  </header>
+
+  <section id="letter">
+    <div class="section-label">the vault</div>
+    <div class="letter-vault" id="letterVault">
+      <button class="letter-trigger" id="letterTrigger" aria-expanded="false" aria-controls="letterBody">
+        <span>open the letter <span class="letter-hint">— when you're ready</span></span>
+        <span class="letter-icon" aria-hidden="true"></span>
+      </button>
+      <div class="letter-body" id="letterBody">
+        <div class="letter-body-inner">
+          <div class="letter-content">
+            <p>I made this little corner of the internet because I wanted you to have somewhere soft to land — something that's just yours, without anything asking anything of you.</p>
+            <p>You don't have to be okay right now. You don't have to explain anything or hold anything together. You can just exist here for a minute, and that's enough.</p>
+            <p>I think about how lucky I am more often than I say out loud. You make ordinary days feel like they're worth paying attention to. So whatever today has been like — hard, heavy, fine, forgettable — I'm glad you're in it, and I'm glad I get to be too.</p>
+            <p class="sign-off" id="signOff">— always, in your corner</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="comfort">
+    <div class="section-label">comfort menu</div>
+    <p class="menu-intro">small things that tend to help, sorted by what they're actually doing for you.</p>
+    <div class="menu-grid" id="menuGrid">
+
+      <div class="menu-card endorphin">
+        <h3>Endorphins</h3>
+        <p class="benefit-desc">for when you need a little lift</p>
+        <ul class="food-list" id="listEndorphin"></ul>
+      </div>
+
+      <div class="menu-card serotonin">
+        <h3>Serotonin</h3>
+        <p class="benefit-desc">for steadier, calmer moods</p>
+        <ul class="food-list" id="listSerotonin"></ul>
+      </div>
+
+      <div class="menu-card antiinflam">
+        <h3>Anti-inflammatories</h3>
+        <p class="benefit-desc">for easing physical discomfort</p>
+        <ul class="food-list" id="listAntiinflam"></ul>
+      </div>
+
+    </div>
+    <p class="menu-footnote">tap anything to find it on Blinkit</p>
+  </section>
+
+  <section id="movement">
+    <div class="section-label">a little movement</div>
+    <div class="move-card">
+      <p id="movementText">Whatever feels good today. Nothing is required.</p>
+    </div>
+  </section>
+
+  <section id="audio">
+    <div class="section-label">something to play</div>
+    <div class="audio-frame">
+      <iframe
+        src="https://open.spotify.com/embed/playlist/2xKSICVjjoebMOUpkI9YBp?utm_source=generator&theme=0"
+        height="152"
+        allowfullscreen=""
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy">
+      </iframe>
+    </div>
+    <p class="audio-caption" id="audioCaption">a playlist picked just for you</p>
+  </section>
+
+  <footer>
+    made slowly, with you in mind
+  </footer>
+
+</div>
+
+<script>
+  (function(){
+
+    /* ---------- Love letter accordion ---------- */
+    const vault = document.getElementById('letterVault');
+    const trigger = document.getElementById('letterTrigger');
+    trigger.addEventListener('click', function(){
+      const isOpen = vault.classList.toggle('open');
+      trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    /* ---------- Food icon library (inline SVG, theme-colored) ---------- */
+    const ICONS = {
+      chocolate:
+        '<svg viewBox="0 0 48 48" fill="none"><rect x="6" y="14" width="36" height="22" rx="3" fill="var(--terracotta)" opacity="0.85"/><path d="M6 17h36M24 14v22M14 14v22M34 14v22M6 25h36" stroke="var(--umber-deep)" stroke-width="1.3"/></svg>',
+      drink:
+        '<svg viewBox="0 0 48 48" fill="none"><path d="M14 8h20l-2 28a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4L14 8z" fill="var(--amber)" opacity="0.85"/><path d="M12 8h24" stroke="var(--umber-deep)" stroke-width="2" stroke-linecap="round"/><path d="M18 18c2 2 2 4 0 6s-2 4 0 6" stroke="var(--umber-deep)" stroke-width="1.3" fill="none"/></svg>',
+      berry:
+        '<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="27" r="13" fill="var(--terracotta)" opacity="0.85"/><path d="M24 14c-2 0-3-3-1-5 2 2 4 1 4-1 1 3 0 5-3 6z" fill="#7a9b6e"/><circle cx="19" cy="24" r="1.4" fill="var(--umber-deep)"/><circle cx="28" cy="23" r="1.4" fill="var(--umber-deep)"/><circle cx="24" cy="30" r="1.4" fill="var(--umber-deep)"/><circle cx="18" cy="32" r="1.4" fill="var(--umber-deep)"/><circle cx="29" cy="32" r="1.4" fill="var(--umber-deep)"/></svg>',
+      grain:
+        '<svg viewBox="0 0 48 48" fill="none"><ellipse cx="24" cy="30" rx="16" ry="9" fill="var(--amber)" opacity="0.5"/><path d="M10 28a14 5 0 0 0 28 0" stroke="var(--cream)" stroke-width="1.3" fill="none" opacity="0.6"/></svg>',
+      fruit:
+        '<svg viewBox="0 0 48 48" fill="none"><circle cx="20" cy="28" r="11" fill="#e0b478" opacity="0.85"/><circle cx="30" cy="28" r="9" fill="var(--terracotta)" opacity="0.85"/><path d="M22 16c0-3 2-5 5-5" stroke="#7a9b6e" stroke-width="2" stroke-linecap="round" fill="none"/></svg>',
+      fish:
+        '<svg viewBox="0 0 48 48" fill="none"><path d="M8 24c6-8 18-10 26-6 4 2 6 4 6 6s-2 4-6 6c-8 4-20 2-26-6z" fill="var(--amber)" opacity="0.85"/><path d="M40 24l6-6v12l-6-6z" fill="var(--terracotta)"/><circle cx="16" cy="22" r="1.4" fill="var(--umber-deep)"/></svg>',
+      seed:
+        '<svg viewBox="0 0 48 48" fill="none"><ellipse cx="24" cy="24" rx="6" ry="10" fill="#e0b478" transform="rotate(-15 24 24)"/><ellipse cx="14" cy="28" rx="5" ry="9" fill="var(--terracotta)" opacity="0.8" transform="rotate(10 14 28)"/><ellipse cx="34" cy="28" rx="5" ry="9" fill="var(--terracotta)" opacity="0.8" transform="rotate(-10 34 28)"/></svg>',
+      leaf:
+        '<svg viewBox="0 0 48 48" fill="none"><path d="M12 34C10 18 24 8 38 10c2 16-8 26-26 24z" fill="#7a9b6e" opacity="0.8"/><path d="M14 32c8-10 16-14 22-20" stroke="var(--umber-deep)" stroke-width="1.3" stroke-linecap="round"/></svg>',
+      spice:
+        '<svg viewBox="0 0 48 48" fill="none"><path d="M16 12h16l4 8-12 16-12-16 4-8z" fill="var(--terracotta)" opacity="0.85"/><path d="M16 12h16" stroke="var(--umber-deep)" stroke-width="1.3"/></svg>',
+      egg:
+        '<svg viewBox="0 0 48 48" fill="none"><ellipse cx="24" cy="26" rx="13" ry="16" fill="var(--cream)" opacity="0.9"/><circle cx="24" cy="28" r="6" fill="var(--amber)"/></svg>',
+      toast:
+        '<svg viewBox="0 0 48 48" fill="none"><path d="M10 22a14 14 0 0 1 28 0v14H10V22z" fill="#e0b478" opacity="0.85"/><rect x="10" y="32" width="28" height="4" fill="var(--terracotta)" opacity="0.6"/></svg>'
+    };
+
+    function icon(key){ return ICONS[key] || ICONS.leaf; }
+
+    /* ---------- Phase content map ---------- */
+    const PHASES = {
+      menstrual: {
+        label: 'menstrual phase',
+        heroLine: 'rest is productive too',
+        movement: 'Gentle stretching, a slow walk, or a warm bath. Your body is doing a lot of quiet work right now — low and easy is the whole point today.',
+        foods: {
+          endorphin: [
+            { name: 'dark chocolate', icon: 'chocolate' },
+            { name: 'warm spiced cider', icon: 'drink' },
+            { name: 'fresh strawberries', icon: 'berry' }
+          ],
+          serotonin: [
+            { name: 'warm oatmeal', icon: 'grain' },
+            { name: 'chamomile tea', icon: 'drink' },
+            { name: 'banana + honey', icon: 'fruit' }
+          ],
+          antiinflam: [
+            { name: 'ginger tea', icon: 'drink' },
+            { name: 'turmeric latte', icon: 'drink' },
+            { name: 'leafy greens', icon: 'leaf' },
+            { name: 'walnuts', icon: 'seed' }
+          ]
+        },
+        audioCaption: 'soft and slow, for a low-key day'
+      },
+      follicular: {
+        label: 'follicular phase',
+        heroLine: 'energy is starting to build',
+        movement: 'A good window for a brisker walk, light cardio, or trying something new — energy tends to climb here, so follow whatever feels good.',
+        foods: {
+          endorphin: [
+            { name: 'fresh berries', icon: 'berry' },
+            { name: 'citrus salad', icon: 'fruit' },
+            { name: 'dark chocolate', icon: 'chocolate' }
+          ],
+          serotonin: [
+            { name: 'eggs + avocado toast', icon: 'egg' },
+            { name: 'salmon', icon: 'fish' },
+            { name: 'pumpkin seeds', icon: 'seed' }
+          ],
+          antiinflam: [
+            { name: 'blueberries', icon: 'berry' },
+            { name: 'leafy greens', icon: 'leaf' },
+            { name: 'olive oil', icon: 'drink' }
+          ]
+        },
+        audioCaption: 'a little brighter, a little more motion'
+      },
+      ovulation: {
+        label: 'ovulation window',
+        heroLine: 'a natural high point in the month',
+        movement: 'Energy and strength often peak around now — a real workout, dancing, or anything more active can feel especially good today.',
+        foods: {
+          endorphin: [
+            { name: 'fresh strawberries', icon: 'berry' },
+            { name: 'dark chocolate', icon: 'chocolate' },
+            { name: 'mango', icon: 'fruit' }
+          ],
+          serotonin: [
+            { name: 'salmon', icon: 'fish' },
+            { name: 'quinoa bowl', icon: 'grain' },
+            { name: 'walnuts', icon: 'seed' }
+          ],
+          antiinflam: [
+            { name: 'turmeric', icon: 'spice' },
+            { name: 'leafy greens', icon: 'leaf' },
+            { name: 'blueberries', icon: 'berry' }
+          ]
+        },
+        audioCaption: 'upbeat, for the highest-energy stretch'
+      },
+      luteal: {
+        label: 'luteal / PMS phase',
+        heroLine: 'be a little extra gentle with yourself',
+        movement: 'Lower-impact movement — yoga, stretching, an easy walk. This is often when patience runs thin, so be kind about doing less.',
+        foods: {
+          endorphin: [
+            { name: 'dark chocolate', icon: 'chocolate' },
+            { name: 'chili-spiced anything', icon: 'spice' },
+            { name: 'warm spiced cider', icon: 'drink' }
+          ],
+          serotonin: [
+            { name: 'warm oatmeal', icon: 'grain' },
+            { name: 'bananas', icon: 'fruit' },
+            { name: 'chamomile tea', icon: 'drink' },
+            { name: 'salmon', icon: 'fish' }
+          ],
+          antiinflam: [
+            { name: 'ginger tea', icon: 'drink' },
+            { name: 'turmeric', icon: 'spice' },
+            { name: 'blueberries', icon: 'berry' },
+            { name: 'leafy greens', icon: 'leaf' }
+          ]
+        },
+        audioCaption: 'calming, lyric-less, just for the background hum'
+      }
+    };
+
+    function phaseFromDay(day){
+      if (day <= 5) return 'menstrual';
+      if (day <= 13) return 'follicular';
+      if (day <= 16) return 'ovulation';
+      return 'luteal'; // 17–40+, treated as luteal/PMS through to next period
+    }
+
+    function blinkitSearchUrl(term){
+      return 'https://blinkit.com/s/?q=' + encodeURIComponent(term);
+    }
+
+    function renderList(ulId, items){
+      const ul = document.getElementById(ulId);
+      ul.innerHTML = items.map(function(item){
+        return '<li>'
+          + '<a class="food-item" href="' + blinkitSearchUrl(item.name) + '" target="_blank" rel="noopener noreferrer">'
+          +   '<span class="food-icon">' + icon(item.icon) + '</span>'
+          +   '<span class="food-name">' + item.name + '</span>'
+          +   '<span class="food-link-hint">order</span>'
+          + '</a>'
+          + '</li>';
+      }).join('');
+    }
+
+    function applyPhase(name, day){
+      const phaseKey = phaseFromDay(day);
+      const phase = PHASES[phaseKey];
+
+      document.getElementById('heroTitle').innerHTML =
+        'hi <span class="greeting-name">' + name + '</span>,<br>' + phase.heroLine;
+
+      const pill = document.getElementById('phasePill');
+      pill.textContent = phase.label + ' · day ' + day;
+
+      renderList('listEndorphin', phase.foods.endorphin);
+      renderList('listSerotonin', phase.foods.serotonin);
+      renderList('listAntiinflam', phase.foods.antiinflam);
+
+      document.getElementById('movementText').textContent = phase.movement;
+      document.getElementById('audioCaption').textContent = phase.audioCaption;
+      document.getElementById('signOff').textContent = '— always, in your corner';
+    }
+
+    /* ---------- Gate flow ---------- */
+    const body = document.body;
+    const gate = document.getElementById('gate');
+    const stepName = document.getElementById('stepName');
+    const stepDay = document.getElementById('stepDay');
+    const nameInput = document.getElementById('nameInput');
+    const dayInput = document.getElementById('dayInput');
+    const nameNext = document.getElementById('nameNext');
+    const dayNext = document.getElementById('dayNext');
+    const nameFill = document.getElementById('nameFill');
+    const gateBack = document.getElementById('gateBack');
+
+    let enteredName = '';
+
+    nameInput.addEventListener('input', function(){
+      nameNext.disabled = nameInput.value.trim().length === 0;
+    });
+
+    nameInput.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' && !nameNext.disabled) goToDay();
+    });
+
+    function goToDay(){
+      enteredName = nameInput.value.trim();
+      nameFill.textContent = enteredName;
+      stepName.classList.remove('active');
+      stepDay.classList.add('active');
+      setTimeout(function(){ dayInput.focus(); }, 50);
+    }
+
+    nameNext.addEventListener('click', goToDay);
+
+    gateBack.addEventListener('click', function(){
+      stepDay.classList.remove('active');
+      stepName.classList.add('active');
+      nameInput.focus();
+    });
+
+    dayInput.addEventListener('input', function(){
+      const v = parseInt(dayInput.value, 10);
+      dayNext.disabled = !(v >= 1 && v <= 40);
+    });
+
+    dayInput.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' && !dayNext.disabled) enterSite();
+    });
+
+    function enterSite(){
+      const day = parseInt(dayInput.value, 10);
+      applyPhase(enteredName, day);
+
+      gate.classList.add('gate-hidden');
+      body.classList.remove('gated');
+      body.classList.add('entered');
+
+      setTimeout(function(){
+        gate.style.display = 'none';
+      }, 950);
+    }
+
+    dayNext.addEventListener('click', enterSite);
+
+  })();
+</script>
+
+</body>
+</html>
